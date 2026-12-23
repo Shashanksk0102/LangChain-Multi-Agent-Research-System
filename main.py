@@ -1,3 +1,5 @@
 from src.tools.tools import web_search,scrape_url
-output=scrape_url.invoke("https://www.nvidia.com/en-eu/glossary/deep-agents/")
-print(output)
+from src.pipelines.pipelines import run_research_pipeline
+
+topic="required skills to become AI Engineer in 2027"
+run_research_pipeline(topic)
