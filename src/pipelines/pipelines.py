@@ -1,14 +1,17 @@
 from src.agents.agents import build_search_agent, build_reader_agent, writer_chain, critic_chain
 
-def run_research_pipeline(topic : str) -> dict:
+def run_research_pipeline(topic : str, on_step=None) -> dict:
 
     state = {}
+    # on_step(step_number, state) lets a UI show progress; main.py can ignore it
+    notify = on_step or (lambda step, state: None)
 
     #search agent working 
     print("\n"+" ="*50)
     print("step 1 - search agent is working ...")
     print("="*50)
 
+    notify(1, state)
     search_agent = build_search_agent()
     search_result = search_agent.invoke({
         "messages" : [("user", f"Find recent, reliable and detailed information about: {topic}")]
@@ -23,6 +26,7 @@ def run_research_pipeline(topic : str) -> dict:
     print("step 2 - Reader agent is scraping top resources ...")
     print("="*50)
 
+    notify(2, state)
     reader_agent = build_reader_agent()
     reader_result = reader_agent.invoke({
         "messages": [("user",
@@ -43,6 +47,7 @@ def run_research_pipeline(topic : str) -> dict:
     print("step 3 - Writer is drafting the report ...")
     print("="*50)
 
+    notify(3, state)
     research_combined = (
         f"SEARCH RESULTS : \n {state['search_results']} \n\n"
         f"DETAILED SCRAPED CONTENT : \n {state['scraped_content']}"
@@ -62,6 +67,7 @@ def run_research_pipeline(topic : str) -> dict:
     print("step 4 - critic is reviewing the report ")
     print("="*50)
 
+    notify(4, state)
     state["feedback"] = critic_chain.invoke({
         "report":state['report']
     })
